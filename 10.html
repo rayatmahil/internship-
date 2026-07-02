@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Expense Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f4f4;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:350px;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.balance{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.balance h1{
+    color:#2196f3;
+}
+
+input,select,button{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+button{
+    background:#2196f3;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1976d2;
+}
+
+ul{
+    list-style:none;
+    margin-top:15px;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#eee;
+    padding:10px;
+    margin:8px 0;
+    border-radius:5px;
+}
+
+.income{
+    color:green;
+}
+
+.expense{
+    color:red;
+}
+
+.delete{
+    background:red;
+    color:white;
+    border:none;
+    padding:5px 8px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Expense Tracker</h2>
+
+<div class="balance">
+<p>Balance</p>
+<h1 id="balance">₹0</h1>
+</div>
+
+<input type="text" id="text" placeholder="Description">
+
+<input type="number" id="amount" placeholder="Amount">
+
+<select id="type">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+</select>
+
+<button onclick="addTransaction()">Add</button>
+
+<ul id="list"></ul>
+
+</div>
+
+<script>
+
+let transactions = JSON.parse(localStorage.getItem("data")) || [];
+
+function save(){
+    localStorage.setItem("data",JSON.stringify(transactions));
+}
+
+function update(){
+
+    let list=document.getElementById("list");
+    list.innerHTML="";
+
+    let balance=0;
+
+    transactions.forEach((t,index)=>{
+
+        balance += t.type=="income" ? t.amount : -t.amount;
+
+        list.innerHTML += `
+        <li>
+            <span class="${t.type}">
+            ${t.text} (₹${t.amount})
+            </span>
+
+            <button class="delete" onclick="remove(${index})">
+            X
+            </button>
+        </li>`;
+    });
+
+    document.getElementById("balance").innerText="₹"+balance;
+}
+
+function addTransaction(){
+
+    let text=document.getElementById("text").value;
+    let amount=Number(document.getElementById("amount").value);
+    let type=document.getElementById("type").value;
+
+    if(text=="" || amount<=0){
+        alert("Enter valid details");
+        return;
+    }
+
+    transactions.push({
+        text,
+        amount,
+        type
+    });
+
+    save();
+    update();
+
+    document.getElementById("text").value="";
+    document.getElementById("amount").value="";
+}
+
+function remove(index){
+    transactions.splice(index,1);
+    save();
+    update();
+}
+
+update();
+
+</script>
+
+</body>
+</html>
